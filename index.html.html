@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>محطة توليد البيانات</title>
+<meta name="claude:search" content="أداة ويب لتوليد بيانات عشوائية مختلفة في كل مرة. كل قيمة في خانة مستقلة وبجانبها زر نسخ، وزر عام لتجديد التوليد: اسم ثنائي، رقم جوال سعودي يبدأ بـ 5، اسم مستخدم، كود من 6 أرقام، رقم هيكل سيارة من 17 خانة، وإيميل. تشبه مولّد البيانات الوهمية (fake data generator).">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--text:#1f2328;--muted:#6b7280;--accent:#0f766e;--accent-text:#fff;--border:#e2e0d8;--field:#faf9f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1d2125;--text:#e8eaed;--muted:#9aa0a6;--accent:#2dd4bf;--accent-text:#0b1f1d;--border:#2f353b;--field:#22272c}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1d2125;--text:#e8eaed;--muted:#9aa0a6;--accent:#2dd4bf;--accent-text:#0b1f1d;--border:#2f353b;--field:#22272c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:8px 0 4px}
+p.sub{color:var(--muted);margin:0 0 16px}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:10px 16px}
+button.primary{width:100%;background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700;font-size:1.05rem;padding:13px 16px;margin-bottom:16px}
+.field{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.field .lbl{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.field .row{display:flex;align-items:center;gap:10px}
+.field .val{flex:1;min-width:0;background:var(--field);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:1.05rem;overflow-wrap:anywhere;user-select:all}
+.field .val.ltr{direction:ltr;text-align:left;font-family:Consolas,Menlo,monospace;letter-spacing:.02em}
+.field button{flex:none;min-width:84px;padding:9px 12px}
+.field button.done{border-color:var(--accent);color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>محطة توليد البيانات</h1>
+<p class="sub">كل ضغطة على الزرار بتطلّع بيانات عشوائية جديدة.</p>
+
+<button class="primary" id="gen">ولّد بيانات جديدة للكل</button>
+
+<div id="fields"></div>
+</main>
+
+<script>
+(function(){
+  var FIRST=["محمد","عبدالله","فهد","سلطان","خالد","نواف","تركي","بندر","سعود","ماجد","نورة","سارة","ريم","هند","لمى","العنود","منال","أمل"];
+  var LAST=["العتيبي","القحطاني","الدوسري","الغامدي","الحربي","الشمري","الزهراني","المطيري","السبيعي","العنزي","الشهري","البلوي"];
+  var WORDS=["blue","fast","star","wolf","moon","pixel","alpha","storm","falcon","desert","sky","nova","ghost","tiger","code","wave","rocket","shadow","gold","ninja"];
+  var DOMAINS=["gmail.com","outlook.com","yahoo.com","hotmail.com","icloud.com","proton.me"];
+  var DIGITS="0123456789",LOWER="abcdefghijklmnopqrstuvwxyz0123456789",VINSET="ABCDEFGHJKLMNPRSTUVWXYZ0123456789";
+
+  function rnd(n){
+    if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+    return Math.floor(Math.random()*n);
+  }
+  function pick(a){return a[rnd(a.length)]}
+  function chars(set,k){var s="";for(var i=0;i<k;i++)s+=set.charAt(rnd(set.length));return s}
+
+  var FIELDS=[
+    {key:"name",label:"الاسم الثنائي",ltr:false,gen:function(){return pick(FIRST)+" "+pick(LAST)}},
+    {key:"phone",label:"رقم الجوال (سعودي)",ltr:true,gen:function(){return "5"+chars(DIGITS,8)}},
+    {key:"username",label:"اسم المستخدم",ltr:true,gen:function(){
+      var s=rnd(3);
+      if(s===0)return pick(WORDS)+"_"+pick(WORDS)+rnd(100);
+      if(s===1)return pick(WORDS)+pick(WORDS)+chars(DIGITS,2+rnd(3));
+      return pick(WORDS)+"."+chars(LOWER,4)+rnd(1000);
+    }},
+    {key:"code",label:"الكود (6 أرقام)",ltr:true,gen:function(){return chars(DIGITS,6)}},
+    {key:"vin",label:"رقم الهيكل (17 خانة)",ltr:true,gen:function(){return chars(VINSET,17)}},
+    {key:"email",label:"الإيميل",ltr:true,gen:function(){
+      return pick(WORDS)+(rnd(2)?".":"_")+pick(WORDS)+chars(DIGITS,1+rnd(4))+"@"+pick(DOMAINS);
+    }}
+  ];
+
+  var box=document.getElementById("fields");
+  FIELDS.forEach(function(f){
+    var wrap=document.createElement("div");wrap.className="field";
+    var lbl=document.createElement("div");lbl.className="lbl";lbl.textContent=f.label;
+    var row=document.createElement("div");row.className="row";
+    var val=document.createElement("div");val.className="val"+(f.ltr?" ltr":"");
+    var btn=document.createElement("button");btn.textContent="نسخ";
+    btn.addEventListener("click",function(){copy(val.textContent,btn)});
+    row.appendChild(val);row.appendChild(btn);
+    wrap.appendChild(lbl);wrap.appendChild(row);box.appendChild(wrap);
+    f.el=val;
+  });
+
+  function copy(text,btn){
+    function flash(ok){
+      btn.textContent=ok?"تم ✓":"فشل";
+      if(ok)btn.classList.add("done");
+      setTimeout(function(){btn.textContent="نسخ";btn.classList.remove("done")},1400);
+    }
+    function fallback(){
+      try{
+        var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+        document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");document.body.removeChild(ta);flash(ok);
+      }catch(e){flash(false)}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){flash(true)},fallback)}
+      else fallback();
+    }catch(e){fallback()}
+  }
+
+  function generate(){FIELDS.forEach(function(f){f.el.textContent=f.gen()})}
+  document.getElementById("gen").addEventListener("click",generate);
+  generate();
+})();
+</script>
+</body>
+</html>
